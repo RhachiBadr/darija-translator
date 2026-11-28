@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <title>Darija Translator</title>
+  <style>
+    :root {
+      --bordo: #6C151E;
+      --green: #0F3D3A;
+      --cream: #F5DABF;
+      --white: #FFFDF9;
+      --muted: #7C6863;
+      --border: rgba(108, 21, 30, 0.16);
+      --shadow: 0 12px 28px rgba(15, 61, 58, 0.12);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 14px;
+      color: var(--green);
+      background:
+        radial-gradient(circle at top right, rgba(245, 218, 191, 0.9), transparent 180px),
+        var(--white);
+    }
+
+    .app {
+      min-height: 100vh;
+      padding: 16px;
+    }
+
+    .header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .brand-mark {
+      display: grid;
+      width: 38px;
+      height: 38px;
+      place-items: center;
+      border-radius: 12px;
+      background: var(--bordo);
+      color: var(--cream);
+      font-size: 18px;
+      box-shadow: 0 8px 18px rgba(108, 21, 30, 0.22);
+    }
+
+    h1 {
+      margin: 0;
+      color: var(--bordo);
+      font-size: 18px;
+      letter-spacing: -0.2px;
+    }
+
+    .subtitle {
+      margin: 2px 0 0;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .card {
+      margin-bottom: 12px;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      background: rgba(255, 255, 255, 0.92);
+      box-shadow: var(--shadow);
+    }
+
+    label {
+      display: block;
+      margin: 0 0 7px;
+      color: var(--green);
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+    }
+
+    textarea,
+    input {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      outline: none;
+      padding: 10px 11px;
+      font: inherit;
+      color: var(--green);
+      background: var(--white);
+      transition: border-color 160ms ease, box-shadow 160ms ease, background 160ms ease;
+    }
+
+    textarea {
+      min-height: 112px;
+      resize: vertical;
+      line-height: 1.5;
+    }
+
+    input:focus,
+    textarea:focus {
+      border-color: var(--green);
+      background: #fff;
+      box-shadow: 0 0 0 3px rgba(15, 61, 58, 0.11);
+    }
+
+    .actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    button {
+      min-height: 40px;
+      border: 0;
+      border-radius: 10px;
+      padding: 9px 12px;
+      font: inherit;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 140ms ease, box-shadow 140ms ease, background 140ms ease, opacity 140ms ease;
+    }
+
+    button:not(:disabled):active {
+      transform: translateY(1px);
+    }
+
+    button:disabled {
+      cursor: not-allowed;
+      opacity: 0.52;
+    }
+
+    .primary-button {
+      background: var(--bordo);
+      color: var(--white);
+      box-shadow: 0 8px 16px rgba(108, 21, 30, 0.18);
+    }
+
+    .primary-button:not(:disabled):hover {
+      background: #821923;
+      box-shadow: 0 10px 20px rgba(108, 21, 30, 0.24);
+    }
+
+    .secondary-button {
+      border: 1px solid rgba(15, 61, 58, 0.22);
+      background: var(--cream);
+      color: var(--green);
+    }
+
+    .secondary-button:not(:disabled):hover {
+      background: #F0CCA7;
+    }
+
+    #status {
+      min-height: 20px;
+      margin: 8px 2px 0;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    #status.error { color: var(--bordo); }
+
+    .output-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    #copyBtn {
+      min-height: 34px;
+      margin: 0 0 7px;
+      padding: 7px 10px;
+      background: var(--green);
+      color: var(--white);
+      font-size: 12px;
+    }
+
+    #copyBtn:not(:disabled):hover {
+      background: #174C47;
+      box-shadow: 0 8px 16px rgba(15, 61, 58, 0.16);
+    }
+
+    #output {
+      min-height: 92px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      background: linear-gradient(145deg, rgba(245, 218, 191, 0.48), rgba(255, 253, 249, 0.95));
+      color: var(--green);
+      font-size: 19px;
+      line-height: 1.75;
+      white-space: pre-wrap;
+    }
+
+    #output:empty::before {
+      content: "La traduction apparaîtra ici";
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    details {
+      overflow: hidden;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: var(--white);
+    }
+
+    summary {
+      padding: 12px;
+      color: var(--bordo);
+      font-weight: 800;
+      cursor: pointer;
+      list-style: none;
+    }
+
+    summary::-webkit-details-marker { display: none; }
+
+    summary::before {
+      content: "+";
+      display: inline-grid;
+      width: 22px;
+      height: 22px;
+      margin-right: 8px;
+      place-items: center;
+      border-radius: 7px;
+      background: var(--cream);
+    }
+
+    details[open] summary::before { content: "−"; }
+
+    .settings {
+      display: grid;
+      gap: 10px;
+      border-top: 1px solid var(--border);
+      padding: 12px;
+    }
+
+    #saveBtn {
+      margin-top: 2px;
+      background: var(--green);
+      color: var(--white);
+    }
+
+    #saveBtn:hover {
+      background: #174C47;
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="header">
+      <div class="brand-mark" aria-hidden="true">د</div>
+      <div>
+        <h1>Darija Translator</h1>
+        <p class="subtitle">Français vers Darija marocaine</p>
+      </div>
+    </header>
+
+    <section class="card" aria-labelledby="input-title">
+      <label id="input-title" for="input">Texte à traduire</label>
+      <textarea id="input" placeholder="Sélectionnez du texte sur une page, puis cliquez droit sur « Traduire en Darija »"></textarea>
+      <div class="actions">
+        <button id="translateBtn" class="primary-button" type="button">Traduire</button>
+        <button id="selectionBtn" class="secondary-button" type="button">Utiliser la sélection</button>
+      </div>
+      <div id="status" aria-live="polite"></div>
+    </section>
+
+    <section class="card" aria-labelledby="output-title">
+      <div class="output-header">
+        <label id="output-title">Traduction</label>
+        <button id="copyBtn" type="button" disabled>Copier</button>
+      </div>
+      <div id="output" dir="rtl" lang="ar" aria-live="polite"></div>
+    </section>
+
+    <details>
+      <summary>Réglages du serveur</summary>
+      <div class="settings">
+        <div>
+          <label for="apiUrl">URL de l'API</label>
+          <input id="apiUrl" type="text">
+        </div>
+        <div>
+          <label for="username">Utilisateur</label>
+          <input id="username" type="text" autocomplete="off">
+        </div>
+        <div>
+          <label for="password">Mot de passe</label>
+          <input id="password" type="password" autocomplete="off">
+        </div>
+        <button id="saveBtn" type="button">Enregistrer les réglages</button>
+      </div>
+    </details>
+  </main>
+
+  <script src="sidepanel.js"></script>
+</body>
+</html>
