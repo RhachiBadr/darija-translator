@@ -13,18 +13,10 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.time.Duration;
 
-public class GeminiClient {
+public class GeminiClient implements TranslationProvider {
 
     private static final String BASE_URL =
             "https://generativelanguage.googleapis.com/v1beta/models/";
-
-    // Instruction système : définit le "rôle" du LLM
-    private static final String SYSTEM_PROMPT =
-            "You are a professional translator into Moroccan Arabic (Darija). "
-                    + "Translate the user's text into natural, everyday Moroccan Darija. "
-                    + "ALWAYS write the translation in Arabic script (Arabic letters). "
-                    + "Never use Latin letters, digits such as 3 or 7, or Arabizi. "
-                    + "Return ONLY the translation, with no explanation, no quotes and no extra text.";
 
     // Un seul HttpClient réutilisé (il est thread-safe et coûteux à créer)
     private static final HttpClient HTTP = HttpClient.newBuilder()
@@ -34,6 +26,7 @@ public class GeminiClient {
     private final String apiKey = read("GEMINI_API_KEY");
     private final String model  = readOrDefault("GEMINI_MODEL", "gemini-3.5-flash-lite");
 
+    @Override
     public String translate(String text) throws IOException, InterruptedException {
         if (apiKey == null || apiKey.isBlank()) {
             throw new IllegalStateException("GEMINI_API_KEY is not configured");

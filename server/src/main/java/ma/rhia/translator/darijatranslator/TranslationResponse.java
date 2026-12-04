@@ -4,6 +4,7 @@ public class TranslationResponse {
 
     private String original;
     private String translation;
+    private String provider;
 
     // Constructeur vide obligatoire pour JSON-B
     public TranslationResponse() {
@@ -28,5 +29,13 @@ public class TranslationResponse {
 
     public void setTranslation(String translation) {
         this.translation = translation;
+    }
+
+    public String getProvider() {
+        return provider;
+    }
+
+    public void setProvider(String provider) {
+        this.provider = provider;
     }
 }

@@ -5,16 +5,21 @@ import jakarta.ws.rs.*;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 
+import java.util.logging.Level;
+import java.util.logging.Logger;
+
 @Path("/translator")
 public class TranslatorResource {
 
-    private final GeminiClient gemini = new GeminiClient();
+    private static final Logger LOGGER = Logger.getLogger(TranslatorResource.class.getName());
+    private final TranslationProvider provider = ProviderFactory.create();
 
     @POST
     @Path("/translate")
     @Consumes(MediaType.APPLICATION_JSON)
     @Produces(MediaType.APPLICATION_JSON)
     public TranslationResponse translate(TranslationRequest request) {
+        LOGGER.info("Translation provider: " + provider.getClass().getSimpleName());
 
         // Validation de l'entrée
         if (request == null || request.getText() == null || request.getText().isBlank()) {
@@ -26,10 +31,12 @@ public class TranslatorResource {
         }
 
         try {
-            String translation = gemini.translate(request.getText());
-            return new TranslationResponse(request.getText(), translation);
+            String translation = provider.translate(request.getText());
+            TranslationResponse response = new TranslationResponse(request.getText(), translation);
+            response.setProvider(provider.getClass().getSimpleName());
+            return response;
         } catch (Exception e) {
-            // 502 = la passerelle (notre service) a échoué à joindre le service en amont (Gemini)
+            LOGGER.log(Level.SEVERE, "Translation failed (" + e.getClass().getSimpleName() + ")");
             throw new WebApplicationException(
                     Response.status(Response.Status.BAD_GATEWAY)
                             .entity("{\"error\":\"Translation failed\"}")
